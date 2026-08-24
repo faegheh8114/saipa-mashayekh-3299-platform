@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login — {{ ORG_FULL_NAME }}{% endblock %}
+{% block auth_content %}
+<div class="login-card">
+  <div class="login-lang-switch">{% include "partials/_language_switch.html" %}</div>
+
+  <div class="login-brand">
+    <div class="brand-mark">SM</div>
+    <h1>{{ t('welcome_to', code=ORG_CODE) }}</h1>
+    <p>{{ t('org_tagline') }}</p>
+  </div>
+
+  {% include "partials/_flash.html" %}
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="email">{{ t('email') }}</label>
+      <input type="email" id="email" name="email" value="{{ email }}" required autofocus placeholder="you@saipamashayekh.local">
+    </div>
+    <div class="form-group">
+      <label for="password">{{ t('password') }}</label>
+      <input type="password" id="password" name="password" required placeholder="••••••••">
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">{{ t('sign_in') }}</button>
+  </form>
+
+  <div class="login-demo-hint">
+    {{ t('demo_accounts') }} <strong>admin@saipamashayekh.local</strong> / <strong>Admin@12345</strong><br>
+    {{ t('demo_accounts_hint') }}
+  </div>
+</div>
+{% endblock %}
