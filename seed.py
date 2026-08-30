@@ -32,13 +32,11 @@ def seed():
 
         # ---------------------------------------------------------- Departments
         dept_names = [
-            ("Management", "Executive leadership and company-wide coordination."),
-            ("Sales", "Vehicle sales, dealer relations, and customer acquisition."),
-            ("Finance", "Budgeting, payroll, invoicing, and financial reporting."),
-            ("IT", "Internal systems, hardware, and technical support."),
-            ("Human Resources", "Hiring, employee relations, and internal policy."),
-            ("Procurement", "Supplier sourcing, purchasing, and vendor contracts."),
-            ("Customer Support", "Post-sale customer service and issue resolution."),
+            ("Management", "Ownership, oversight, and company-wide coordination."),
+            ("Reception", "Customer intake, scheduling, and front-desk service."),
+            ("Warehouse", "Parts inventory, stock, and supply handling."),
+            ("Workshop", "Vehicle repair, maintenance, and technical service."),
+            ("Administrative", "Paperwork, records, and general office administration."),
         ]
         departments = {}
         for name, desc in dept_names:
@@ -49,8 +47,7 @@ def seed():
 
         # -------------------------------------------------------------- Categories
         category_names = [
-            "Administrative", "IT Support", "Sales", "Finance",
-            "Human Resources", "Management", "Procurement", "Customer Support", "Other",
+            "Warehouse request", "Reception request", "Workshop request", "Administrative request",
         ]
         for name in category_names:
             db.session.add(Category(name=name))
@@ -65,38 +62,28 @@ def seed():
             db.session.add(u)
             return u
 
-        super_admin = make_user("Mohammad Saipa", "admin@saipamashayekh.local", Role.SUPER_ADMIN,
-                                 departments["Management"], ADMIN_PASSWORD)
-        it_admin = make_user("Leila Ahmadi", "leila.ahmadi@saipamashayekh.local", Role.ADMIN, departments["IT"])
+        manager = make_user("مدیر", "manager@saipamashayekh.local", Role.SUPER_ADMIN,
+                             departments["Management"], ADMIN_PASSWORD)
 
-        sales_manager = make_user("Sara Karimi", "sara.karimi@saipamashayekh.local", Role.MANAGER, departments["Sales"])
-        it_manager = make_user("Amir Tehrani", "amir.tehrani@saipamashayekh.local", Role.MANAGER, departments["IT"])
-        finance_manager = make_user("Niloofar Rahimi", "niloofar.rahimi@saipamashayekh.local", Role.MANAGER, departments["Finance"])
-        hr_manager = make_user("Hossein Moradi", "hossein.moradi@saipamashayekh.local", Role.MANAGER, departments["Human Resources"])
-        procurement_manager = make_user("Zahra Hosseini", "zahra.hosseini@saipamashayekh.local", Role.MANAGER, departments["Procurement"])
-        support_manager = make_user("Kaveh Jafari", "kaveh.jafari@saipamashayekh.local", Role.MANAGER, departments["Customer Support"])
+        salehi = make_user("خانم صالحی", "salehi@saipamashayekh.local", Role.EMPLOYEE, departments["Reception"])
+        ghorbani = make_user("آقای قربانی", "ghorbani@saipamashayekh.local", Role.EMPLOYEE, departments["Reception"])
+        kiani = make_user("آقای کیانی", "kiani@saipamashayekh.local", Role.EMPLOYEE, departments["Reception"])
 
-        employees = [
-            make_user("Ali Rezaei", "ali.rezaei@saipamashayekh.local", Role.EMPLOYEE, departments["Sales"]),
-            make_user("Fatemeh Ghasemi", "fatemeh.ghasemi@saipamashayekh.local", Role.EMPLOYEE, departments["Finance"]),
-            make_user("Omid Salehi", "omid.salehi@saipamashayekh.local", Role.EMPLOYEE, departments["IT"]),
-            make_user("Maryam Sadeghi", "maryam.sadeghi@saipamashayekh.local", Role.EMPLOYEE, departments["Human Resources"]),
-            make_user("Reza Norouzi", "reza.norouzi@saipamashayekh.local", Role.EMPLOYEE, departments["Procurement"]),
-            make_user("Yasaman Bagheri", "yasaman.bagheri@saipamashayekh.local", Role.EMPLOYEE, departments["Customer Support"]),
-            make_user("Kian Mousavi", "kian.mousavi@saipamashayekh.local", Role.EMPLOYEE, departments["Sales"]),
-        ]
+        tavakoli = make_user("خانم توکلی", "tavakoli@saipamashayekh.local", Role.EMPLOYEE, departments["Warehouse"])
+        rostami = make_user("آقای رستمی", "rostami@saipamashayekh.local", Role.EMPLOYEE, departments["Warehouse"])
+        zarei = make_user("حمید زارعی", "zarei@saipamashayekh.local", Role.EMPLOYEE, departments["Warehouse"])
+
+        pakzad = make_user("آقای پاکزاد", "pakzad@saipamashayekh.local", Role.EMPLOYEE, departments["Workshop"])
+        ranjbar = make_user("یوسف رنجبر", "ranjbar@saipamashayekh.local", Role.EMPLOYEE, departments["Workshop"])
+
         db.session.flush()
 
-        departments["Management"].manager_id = super_admin.id
-        departments["IT"].manager_id = it_manager.id
-        departments["Sales"].manager_id = sales_manager.id
-        departments["Finance"].manager_id = finance_manager.id
-        departments["Human Resources"].manager_id = hr_manager.id
-        departments["Procurement"].manager_id = procurement_manager.id
-        departments["Customer Support"].manager_id = support_manager.id
+        # No dedicated department managers were named for the four operational
+        # departments, so the single Management account is the routing fallback
+        # for tickets sent to a department rather than a specific person.
+        for dept_name in ["Management", "Reception", "Warehouse", "Workshop", "Administrative"]:
+            departments[dept_name].manager_id = manager.id
         db.session.flush()
-
-        ali, fatemeh, omid, maryam, reza_n, yasaman, kian = employees
 
         # ------------------------------------------------------------------ Tickets
         def make_ticket(creator, title, description, category_name, priority, status,
@@ -152,106 +139,88 @@ def seed():
             return ticket
 
         make_ticket(
-            kian, "Computer in Sales department not booting",
-            "Hello, the computer in the sales department is having a problem starting up this morning.",
-            "IT Support", TicketPriority.HIGH, TicketStatus.WAITING,
-            recipient_department=departments["IT"], assignee=it_manager, days_ago=2,
+            salehi, "Customer waiting on brake pads",
+            "A customer at the front desk is waiting on brake pads for a Saipa 132. Do we have them in stock?",
+            "Warehouse request", TicketPriority.HIGH, TicketStatus.WAITING,
+            recipient_department=departments["Warehouse"], days_ago=2,
             conversation=[
-                (it_manager, "Hello. I checked the issue. Please restart the computer and let me know if the problem continues.", False),
-                (kian, "I restarted it, but the problem still exists.", False),
-                (it_manager, "Understood — sounds like a power supply fault. I'll send a technician to your desk this afternoon.", False),
+                (rostami, "Checking the shelf now, one moment.", False),
+                (salehi, "Thank you, the customer is still here.", False),
+                (rostami, "Confirmed, we have 2 sets in stock. Sending them to the workshop counter.", False),
             ],
         )
 
         make_ticket(
-            ali, "Approval needed for new laptop",
-            "I need approval for new equipment — my current laptop is over 4 years old and struggling to run our CRM.",
-            "Procurement", TicketPriority.MEDIUM, TicketStatus.IN_PROGRESS,
-            recipient_department=departments["Procurement"], assignee=procurement_manager, days_ago=4,
+            rostami, "Parts ready for pickup — job #482",
+            "The ordered parts for job #482 arrived and are ready. Please send someone to collect them.",
+            "Workshop request", TicketPriority.MEDIUM, TicketStatus.IN_PROGRESS,
+            recipient_department=departments["Workshop"], days_ago=1,
             conversation=[
-                (procurement_manager, "Request received. We are checking available suppliers.", False),
-                (ali, "Thank you. Please let me know when the quotation is available.", False),
-                (procurement_manager, "Vendor quote received internally — awaiting budget sign-off.", True),
+                (pakzad, "On my way to pick them up now.", False),
             ],
         )
 
         make_ticket(
-            fatemeh, "Reimbursement for client dinner",
-            "Please process my reimbursement for the client dinner on the 12th. Receipt attached in a follow-up message.",
-            "Finance", TicketPriority.LOW, TicketStatus.RESOLVED,
-            recipient_department=departments["Finance"], assignee=finance_manager, days_ago=9,
+            pakzad, "Notify customer — vehicle ready",
+            "The vehicle for job #475 is finished and ready for pickup. Please call the customer.",
+            "Reception request", TicketPriority.MEDIUM, TicketStatus.RESOLVED,
+            recipient_department=departments["Reception"], days_ago=3,
             conversation=[
-                (finance_manager, "Received, thanks. Processing this with next week's payroll run.", False),
-                (finance_manager, "This has been reimbursed — you should see it in your next paycheck.", False),
+                (ghorbani, "Called the customer, they'll come by this afternoon.", False),
+                (ghorbani, "Customer picked up the vehicle.", False),
             ],
         )
 
         make_ticket(
-            maryam, "Update emergency contact information",
-            "I'd like to update my emergency contact information on file with HR.",
-            "Human Resources", TicketPriority.LOW, TicketStatus.CLOSED,
-            recipient_department=departments["Human Resources"], assignee=hr_manager, days_ago=14,
+            ghorbani, "Missing service history file",
+            "We can't find the paper service history for plate 22-B-451. Can Administrative check the archive?",
+            "Administrative request", TicketPriority.LOW, TicketStatus.OPEN,
+            recipient_department=departments["Administrative"], days_ago=0,
+        )
+
+        make_ticket(
+            zarei, "Low stock alert — oil filters",
+            "We're down to our last 3 oil filters (standard type). Requesting approval to reorder.",
+            "Warehouse request", TicketPriority.URGENT, TicketStatus.OPEN,
+            recipient_user=manager, days_ago=0,
+        )
+
+        make_ticket(
+            ranjbar, "Workshop bay 2 lift needs inspection",
+            "The hydraulic lift in bay 2 is making a grinding noise. Flagging before it's used again.",
+            "Workshop request", TicketPriority.URGENT, TicketStatus.IN_PROGRESS,
+            recipient_department=departments["Workshop"], days_ago=1,
             conversation=[
-                (hr_manager, "Updated on our end — thanks for letting us know!", False),
+                (pakzad, "Taken bay 2 out of service until it's inspected.", True),
             ],
         )
 
         make_ticket(
-            omid, "VPN access request for remote work",
-            "Requesting VPN credentials to work remotely next week for a family matter.",
-            "IT Support", TicketPriority.URGENT, TicketStatus.OPEN,
-            recipient_user=it_admin, days_ago=0,
-        )
-
-        make_ticket(
-            yasaman, "Customer complaint escalation — Order #48213",
-            "A customer is unhappy about a delayed delivery and is asking to speak with a manager. Escalating for visibility.",
-            "Customer Support", TicketPriority.URGENT, TicketStatus.IN_PROGRESS,
-            recipient_department=departments["Customer Support"], assignee=support_manager, days_ago=1,
+            kiani, "Reception desk printer out of paper",
+            "The reception printer is out of paper again, we're out of the usual stock too.",
+            "Administrative request", TicketPriority.LOW, TicketStatus.CLOSED,
+            recipient_department=departments["Administrative"], days_ago=10,
             conversation=[
-                (support_manager, "Thanks for flagging — I'll call the customer directly within the hour.", False),
+                (manager, "Ordered a new box, should arrive tomorrow.", False),
             ],
         )
 
         make_ticket(
-            reza_n, "New supplier onboarding checklist",
-            "Could Procurement share the current supplier onboarding checklist? We have a new parts vendor to bring on.",
-            "Procurement", TicketPriority.MEDIUM, TicketStatus.OPEN,
-            recipient_department=departments["Procurement"], assignee=procurement_manager, days_ago=0,
-        )
-
-        make_ticket(
-            sales_manager, "Quarterly sales dashboard access",
-            "Could IT grant our new hires access to the quarterly sales dashboard?",
-            "IT Support", TicketPriority.MEDIUM, TicketStatus.WAITING,
-            recipient_department=departments["IT"], assignee=it_manager, days_ago=3,
+            tavakoli, "Confirm delivery for tomorrow's shipment",
+            "A supplier delivery is scheduled for tomorrow morning. Can someone confirm reception will be staffed?",
+            "Reception request", TicketPriority.MEDIUM, TicketStatus.WAITING,
+            recipient_department=departments["Reception"], days_ago=1,
             conversation=[
-                (it_manager, "Sure — please send me the list of names and I'll set up accounts today.", False),
+                (salehi, "Confirmed, I'll be here from 8am.", False),
             ],
-        )
-
-        make_ticket(
-            ali, "Printer out of toner — 3rd floor",
-            "The printer near the sales bullpen on the 3rd floor is out of toner.",
-            "Administrative", TicketPriority.LOW, TicketStatus.CLOSED,
-            recipient_department=departments["IT"], assignee=it_admin, days_ago=20,
-            conversation=[(it_admin, "Replaced the toner cartridge this morning.", False)],
-        )
-
-        make_ticket(
-            kian, "Password reset for internal CRM",
-            "I'm locked out of the CRM after too many failed login attempts.",
-            "IT Support", TicketPriority.HIGH, TicketStatus.RESOLVED,
-            recipient_user=it_admin, days_ago=1,
-            conversation=[(it_admin, "Reset your password — check your email for the temporary credentials.", False)],
         )
 
         db.session.commit()
 
         print("Seed complete.")
-        print(f"  Super Admin login: admin@saipamashayekh.local / {ADMIN_PASSWORD}")
+        print(f"  Manager login: manager@saipamashayekh.local / {ADMIN_PASSWORD}")
         print(f"  All other seeded users share the password: {DEMO_PASSWORD}")
-        print("  e.g. sara.karimi@saipamashayekh.local (Sales Manager), ali.rezaei@saipamashayekh.local (Employee)")
+        print("  e.g. salehi@saipamashayekh.local (Reception), rostami@saipamashayekh.local (Warehouse)")
 
 
 if __name__ == "__main__":
