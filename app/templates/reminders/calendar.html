@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t('calendar_view') }} — {{ ORG_FULL_NAME }}{% endblock %}
+{% block page_title %}{{ t('calendar_view') }}{% endblock %}
+{% block content %}
+
+<div class="dashboard-hero">
+  <div>
+    <h1>{{ month_name }} {{ year_label }}</h1>
+  </div>
+  <div class="flex gap-8">
+    <a href="{{ url_for('reminders.calendar', jy=prev_jy, jm=prev_jm) }}" class="btn btn-secondary btn-sm">&laquo;</a>
+    <a href="{{ url_for('reminders.list_reminders') }}" class="btn btn-secondary btn-sm">{{ t('list_view') }}</a>
+    <a href="{{ url_for('reminders.calendar', jy=next_jy, jm=next_jm) }}" class="btn btn-secondary btn-sm">&raquo;</a>
+  </div>
+</div>
+
+<div class="table-wrap mt-16">
+  {% for day in range(1, day_count + 1) %}
+  <div class="ticket-row" style="display:flex; border-bottom:1px solid var(--color-border); align-items:flex-start;">
+    <div style="min-width:48px; font-weight:600;">{{ day }}</div>
+    <div style="flex:1;">
+      {% if by_day.get(day) %}
+        {% for r in by_day[day] %}
+        <div class="list-item">
+          <span class="badge badge-{{ 'green' if r.status == 'completed' else 'blue' }}">{{ t('reminder.' + r.status) }}</span>
+          <div style="flex:1; min-width:0;">
+            <div class="list-item-title">{{ r.title }}</div>
+            <div class="list-item-meta">
+              {% if r.reminder_time %}{{ r.reminder_time.strftime('%H:%M') }} &middot; {% endif %}{{ r.assigned_user.name }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <span class="text-faint">&mdash;</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

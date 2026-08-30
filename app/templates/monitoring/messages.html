@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ t('monitoring_title') }} — {{ ORG_FULL_NAME }}{% endblock %}
+{% block page_title %}{{ t('monitoring_title') }}{% endblock %}
+{% block content %}
+
+<p class="text-muted mb-16">{{ t('monitoring_subtitle') }}</p>
+
+<form class="ticket-filters card" method="get">
+  <select name="user_id">
+    <option value="">{{ t('all_senders') }}</option>
+    {% for u in users %}
+    <option value="{{ u.id }}" {% if selected_user_id == u.id %}selected{% endif %}>{{ u.name }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="date_from" value="{{ date_from }}" title="{{ t('date_from_label') }}">
+  <input type="date" name="date_to" value="{{ date_to }}" title="{{ t('date_to_label') }}">
+  <input type="search" name="q" placeholder="{{ t('keyword_placeholder') }}" value="{{ keyword }}">
+  <button type="submit" class="btn btn-secondary btn-sm">{{ t('filter') }}</button>
+  {% if request.args %}<a href="{{ url_for('monitoring.messages') }}" class="btn btn-ghost btn-sm">{{ t('clear') }}</a>{% endif %}
+</form>
+
+<div class="table-wrap mt-16">
+  {% if messages %}
+    {% for m in messages %}
+    <div class="ticket-row" style="display:flex; border-bottom:1px solid var(--color-border); align-items:flex-start;">
+      <div class="ticket-row-main">
+        <div class="ticket-row-title">
+          {{ m.sender.name }}
+          &rarr;
+          {{ m.ticket.recipient_user.name if m.ticket.recipient_user else (m.ticket.department.name if m.ticket.department else t('unassigned')) }}
+        </div>
+        <div class="ticket-row-meta">
+          <a href="{{ url_for('tickets.detail', ticket_id=m.ticket_id) }}">{{ m.ticket.ticket_number }}</a>
+          <span>{{ m.created_at | timeago }}</span>
+          {% if m.is_internal_note %}<span class="badge badge-gray">{{ t('internal_note') }}</span>{% endif %}
+        </div>
+        <div class="mt-8">{{ m.body }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">&#128065;</div>
+      <div class="empty-state-title">{{ t('no_messages_found') }}</div>
+    </div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

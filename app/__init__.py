@@ -31,6 +31,8 @@ def create_app(config_class=Config):
     from app.blueprints.profile import profile_bp
     from app.blueprints.api import api_bp
     from app.blueprints.locale import locale_bp
+    from app.blueprints.reminders import reminders_bp
+    from app.blueprints.monitoring import monitoring_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -40,6 +42,14 @@ def create_app(config_class=Config):
     app.register_blueprint(profile_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(locale_bp)
+    app.register_blueprint(reminders_bp)
+    app.register_blueprint(monitoring_bp)
+
+    with app.app_context():
+        # Additive only: create_all() only creates tables that don't exist yet
+        # (the "reminders" table) and never touches or alters existing ones,
+        # so this is safe to run against an already-seeded database.
+        db.create_all()
 
     from app.template_helpers import register_template_helpers
 

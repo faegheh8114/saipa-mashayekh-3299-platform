@@ -1,7 +1,12 @@
+from datetime import date
+
 from flask import Blueprint, render_template
 from flask_login import login_required, current_user
 
-from app.models import Ticket, TicketMessage, Notification, ActivityLog, TicketStatus, TicketPriority, Role
+from app.models import (
+    Ticket, TicketMessage, Notification, ActivityLog, TicketStatus, TicketPriority, Role,
+    Reminder, ReminderStatus,
+)
 from app.extensions import db
 from sqlalchemy import or_, and_
 
@@ -72,6 +77,22 @@ def index():
         .all()
     )
 
+    if user.is_admin_like():
+        reminders_base = Reminder.query
+    else:
+        reminders_base = Reminder.query.filter(
+            or_(Reminder.assigned_user_id == user.id, Reminder.created_by_id == user.id)
+        )
+    upcoming_reminders = (
+        reminders_base.filter(
+            Reminder.status == ReminderStatus.PENDING,
+            Reminder.reminder_date >= date.today(),
+        )
+        .order_by(Reminder.reminder_date.asc(), Reminder.reminder_time.asc())
+        .limit(5)
+        .all()
+    )
+
     return render_template(
         "dashboard/user_dashboard.html",
         counts=counts,
@@ -81,4 +102,5 @@ def index():
         unread_notifications=unread_notifications,
         recent_activity=recent_activity,
         unread_messages_count=len(recent_replies),
+        upcoming_reminders=upcoming_reminders,
     )

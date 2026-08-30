@@ -310,3 +310,46 @@ class ActivityLog(db.Model):
 
     def __repr__(self):
         return f"<ActivityLog {self.action} by={self.actor_id}>"
+
+
+class ReminderStatus:
+    PENDING = "pending"
+    COMPLETED = "completed"
+
+    ORDER = [PENDING, COMPLETED]
+    LABELS = {PENDING: "Pending", COMPLETED: "Completed"}
+
+
+class Reminder(db.Model):
+    """Internal task reminder. reminder_date/reminder_time are stored as plain
+    Gregorian date/time (consistent with every other date column in this app) —
+    Jalali is a display/input concern only, handled entirely in app/jalali.py."""
+    __tablename__ = "reminders"
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    reminder_date = db.Column(db.Date, nullable=False, index=True)
+    reminder_time = db.Column(db.Time)
+
+    assigned_user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    created_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+
+    status = db.Column(db.String(20), nullable=False, default=ReminderStatus.PENDING)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    completed_at = db.Column(db.DateTime)
+
+    assigned_user = db.relationship("User", foreign_keys=[assigned_user_id])
+    created_by = db.relationship("User", foreign_keys=[created_by_id])
+
+    def can_view(self, user):
+        return user.is_admin_like() or user.id in (self.assigned_user_id, self.created_by_id)
+
+    def can_complete(self, user):
+        return user.is_admin_like() or user.id in (self.assigned_user_id, self.created_by_id)
+
+    def can_delete(self, user):
+        return user.is_admin_like() or user.id == self.created_by_id
+
+    def __repr__(self):
+        return f"<Reminder {self.id} {self.title!r}>"

@@ -111,6 +111,27 @@
     </div>
 
     <div class="card side-panel-card">
+      <div class="card-header">
+        <span class="card-title">{{ t('upcoming_reminders') }}</span>
+        <a href="{{ url_for('reminders.list_reminders') }}" class="link-btn">{{ t('view_all') }}</a>
+      </div>
+      {% if upcoming_reminders %}
+        {% for r in upcoming_reminders %}
+        <div class="list-item">
+          <div style="flex:1; min-width:0;">
+            <div class="list-item-title">{{ r.title }}</div>
+            <div class="list-item-meta">
+              {{ r.reminder_date | jalali_label }}{% if r.reminder_time %} &middot; {{ r.reminder_time.strftime('%H:%M') }}{% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-hint-sm">{{ t('no_reminders_yet') }}</p>
+      {% endif %}
+    </div>
+
+    <div class="card side-panel-card">
       <div class="card-header"><span class="card-title">{{ t('recent_activity') }}</span></div>
       {% if recent_activity %}
         {% for a in recent_activity %}

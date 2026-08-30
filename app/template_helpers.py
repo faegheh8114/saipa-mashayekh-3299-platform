@@ -1,8 +1,9 @@
 from flask import request, session, url_for
 from flask_login import current_user
 
+from app import jalali
 from app.config import Config
-from app.models import Role, TicketStatus, TicketPriority
+from app.models import Role, TicketStatus, TicketPriority, ReminderStatus
 from app.utils import humanize_dt
 from app.translations import (
     TRANSLATIONS, STATUS_LABELS, PRIORITY_LABELS, ROLE_LABELS,
@@ -63,9 +64,11 @@ def register_template_helpers(app):
             "Role": Role,
             "TicketStatus": TicketStatus,
             "TicketPriority": TicketPriority,
+            "ReminderStatus": ReminderStatus,
             "unread_notification_count": unread_count,
             "CURRENT_LOCALE": locale,
             "IS_RTL": locale == "fa",
         }
 
     app.jinja_env.filters["timeago"] = humanize_dt
+    app.jinja_env.filters["jalali_label"] = jalali.to_jalali_label

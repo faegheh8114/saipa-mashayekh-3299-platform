@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ t('reminders_title') }} — {{ ORG_FULL_NAME }}{% endblock %}
+{% block page_title %}{{ t('reminders_title') }}{% endblock %}
+{% block content %}
+
+<div class="dashboard-hero">
+  <div></div>
+  <div class="flex gap-8">
+    <a href="{{ url_for('reminders.calendar') }}" class="btn btn-secondary btn-sm">{{ t('calendar_view') }}</a>
+    <a href="{{ url_for('reminders.create') }}" class="btn btn-primary btn-sm">{{ t('new_reminder') }}</a>
+  </div>
+</div>
+
+<form class="ticket-filters card" method="get">
+  <select name="status">
+    <option value="">{{ t('all_reminders') }}</option>
+    {% for s in ReminderStatus.ORDER %}
+    <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ t('reminder.' + s) }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-secondary btn-sm">{{ t('filter') }}</button>
+  {% if status %}<a href="{{ url_for('reminders.list_reminders') }}" class="btn btn-ghost btn-sm">{{ t('clear') }}</a>{% endif %}
+</form>
+
+<div class="table-wrap mt-16">
+  {% if reminders %}
+    {% for r in reminders %}
+    <div class="ticket-row" style="display:flex; border-bottom:1px solid var(--color-border); align-items:center;">
+      <div class="ticket-row-main">
+        <div class="ticket-row-title">{{ r.title }}</div>
+        <div class="ticket-row-meta">
+          <span>{{ r.reminder_date | jalali_label }}</span>
+          {% if r.reminder_time %}<span>{{ r.reminder_time.strftime('%H:%M') }}</span>{% endif %}
+          <span>{{ r.assigned_user.name }}</span>
+        </div>
+      </div>
+      <div class="ticket-row-badges flex gap-8">
+        <span class="badge badge-{{ 'green' if r.status == 'completed' else 'blue' }}">{{ t('reminder.' + r.status) }}</span>
+        {% if r.status == 'pending' and r.can_complete(current_user) %}
+        <form method="post" action="{{ url_for('reminders.complete', reminder_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-sm">{{ t('mark_complete') }}</button>
+        </form>
+        {% endif %}
+        {% if r.can_delete(current_user) %}
+        <form method="post" action="{{ url_for('reminders.delete', reminder_id=r.id) }}" onsubmit="return confirm('{{ t('delete') }}?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-sm">{{ t('delete') }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">&#128197;</div>
+      <div class="empty-state-title">{{ t('no_reminders_yet') }}</div>
+      <p class="text-muted">{{ t('no_reminders_hint') }}</p>
+      <a href="{{ url_for('reminders.create') }}" class="btn btn-primary mt-16">{{ t('new_reminder') }}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

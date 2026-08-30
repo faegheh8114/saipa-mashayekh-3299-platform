@@ -39,6 +39,14 @@
         <span class="nav-icon">&#128276;</span> {{ t('nav.notifications') }}
         {% if unread_notification_count %}<span class="nav-badge">{{ unread_notification_count }}</span>{% endif %}
       </a>
+      <a href="{{ url_for('reminders.list_reminders') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('reminders.') %}active{% endif %}">
+        <span class="nav-icon">&#128197;</span> {{ t('nav.reminders') }}
+      </a>
+      {% if current_user.role in [Role.SUPER_ADMIN, Role.ADMIN, Role.MANAGER] %}
+      <a href="{{ url_for('monitoring.messages') }}" class="nav-link {% if request.endpoint == 'monitoring.messages' %}active{% endif %}">
+        <span class="nav-icon">&#128065;</span> {{ t('nav.monitoring') }}
+      </a>
+      {% endif %}
       <a href="{{ url_for('admin.departments') if current_user.is_admin_like() else url_for('profile.view') }}" class="nav-link {% if request.endpoint in ['admin.departments', 'admin.department_detail'] %}active{% endif %}">
         <span class="nav-icon">&#127970;</span> {{ t('nav.departments') }}
       </a>
