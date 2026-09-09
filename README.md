@@ -33,8 +33,8 @@ python app.py        # http://127.0.0.1:5000
 
 Seeded by `seed.py` for local development. Rotate or remove before any real deployment.
 
-- Super Admin: `admin@saipamashayekh.local` / `Admin@12345`
-- All other seeded users: password `Demo@12345` (e.g. `sara.karimi@saipamashayekh.local`)
+- Super Admin: `manager@saipamashayekh.local` / `Admin@12345`
+- All other seeded users: password `Demo@12345` (e.g. `negar.salehi@saipamashayekh.local`)
 
 ## Configuration
 

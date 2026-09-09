@@ -147,12 +147,15 @@ def users():
 @admin_required
 def user_create():
     departments = Department.query.filter_by(is_active=True).order_by(Department.name).all()
+    all_categories = Category.query.order_by(Category.name).all()
 
     if request.method == "POST":
         name = (request.form.get("name") or "").strip()
         email = (request.form.get("email") or "").strip().lower()
         role = request.form.get("role")
         department_id = request.form.get("department_id", type=int)
+        position = (request.form.get("position") or "").strip()
+        category_ids = request.form.getlist("category_ids", type=int)
         password = request.form.get("password") or ""
 
         errors = []
@@ -172,10 +175,14 @@ def user_create():
         if errors:
             for e in errors:
                 flash(e, "error")
-            return render_template("admin/user_form.html", departments=departments, user=None, form=request.form)
+            return render_template("admin/user_form.html", departments=departments, categories=all_categories,
+                                    user=None, form=request.form)
 
-        user = User(name=name, email=email, role=role, department_id=department_id or None)
+        user = User(name=name, email=email, role=role, department_id=department_id or None,
+                    position=position or None)
         user.set_password(password)
+        if category_ids:
+            user.accessible_categories = Category.query.filter(Category.id.in_(category_ids)).all()
         db.session.add(user)
         db.session.flush()
         log_activity(current_user, "user_created", f"{current_user.name} created user {user.name} ({Role.LABELS[role]}).",
@@ -184,7 +191,8 @@ def user_create():
         flash(f"User {user.name} created.", "success")
         return redirect(url_for("admin.users"))
 
-    return render_template("admin/user_form.html", departments=departments, user=None, form={})
+    return render_template("admin/user_form.html", departments=departments, categories=all_categories,
+                            user=None, form={})
 
 
 @admin_bp.route("/users/<int:user_id>")
@@ -207,12 +215,15 @@ def user_detail(user_id):
 def user_edit(user_id):
     user = db.session.get(User, user_id) or abort(404)
     departments = Department.query.filter_by(is_active=True).order_by(Department.name).all()
+    all_categories = Category.query.order_by(Category.name).all()
 
     if request.method == "POST":
         name = (request.form.get("name") or "").strip()
         email = (request.form.get("email") or "").strip().lower()
         role = request.form.get("role")
         department_id = request.form.get("department_id", type=int)
+        position = (request.form.get("position") or "").strip()
+        category_ids = request.form.getlist("category_ids", type=int)
 
         errors = []
         if not name:
@@ -230,19 +241,23 @@ def user_edit(user_id):
         if errors:
             for e in errors:
                 flash(e, "error")
-            return render_template("admin/user_form.html", departments=departments, user=user, form=request.form)
+            return render_template("admin/user_form.html", departments=departments, categories=all_categories,
+                                    user=user, form=request.form)
 
         user.name = name
         user.email = email
         user.role = role
         user.department_id = department_id or None
+        user.position = position or None
+        user.accessible_categories = Category.query.filter(Category.id.in_(category_ids)).all() if category_ids else []
         log_activity(current_user, "user_updated", f"{current_user.name} updated user {user.name}.",
                      target_type="user", target_id=user.id)
         db.session.commit()
         flash("User updated.", "success")
         return redirect(url_for("admin.users"))
 
-    return render_template("admin/user_form.html", departments=departments, user=user, form=None)
+    return render_template("admin/user_form.html", departments=departments, categories=all_categories,
+                            user=user, form=None)
 
 
 @admin_bp.route("/users/<int:user_id>/toggle-active", methods=["POST"])

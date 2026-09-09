@@ -4,6 +4,12 @@
 {% block content %}
 {% set selected_department_id = (form.get('department_id', '') if form else (user.department_id or '')) | string %}
 {% set selected_role = (form.get('role') if form else user.role) %}
+{% set selected_position = (form.get('position', '') if form else (user.position or '')) %}
+{% if form %}
+  {% set selected_category_ids = form.getlist('category_ids') | map('int') | list %}
+{% else %}
+  {% set selected_category_ids = (user.accessible_categories | map(attribute='id') | list) if user else [] %}
+{% endif %}
 
 <div class="card form-card">
   <form method="post">
@@ -34,6 +40,22 @@
           {% endfor %}
         </select>
       </div>
+    </div>
+    <div class="form-group">
+      <label for="position">{{ t('position_label') }}</label>
+      <input type="text" id="position" name="position" maxlength="150" placeholder="{{ t('position_placeholder') }}" value="{{ selected_position }}">
+    </div>
+    <div class="form-group">
+      <label>{{ t('accessible_categories_label') }}</label>
+      <div class="checkbox-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+        {% for c in categories %}
+        <label style="margin:0; font-weight:normal;">
+          <input type="checkbox" name="category_ids" value="{{ c.id }}" {% if c.id in selected_category_ids %}checked{% endif %}>
+          {{ c.name }}
+        </label>
+        {% endfor %}
+      </div>
+      <div class="form-hint">{{ t('accessible_categories_hint') }}</div>
     </div>
     {% if not user %}
     <div class="form-group">

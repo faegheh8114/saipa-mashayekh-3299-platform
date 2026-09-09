@@ -98,6 +98,16 @@ class Category(db.Model):
         return f"<Category {self.name}>"
 
 
+# Which categories a user is allowed to use when creating/handling tickets.
+# An empty set for a user means "no restriction configured" (legacy/default
+# behavior: unrestricted) rather than "no access" — see User.can_use_category.
+user_categories = db.Table(
+    "user_categories",
+    db.Column("user_id", db.Integer, db.ForeignKey("users.id"), primary_key=True),
+    db.Column("category_id", db.Integer, db.ForeignKey("categories.id"), primary_key=True),
+)
+
+
 class User(db.Model, UserMixin):
     __tablename__ = "users"
 
@@ -107,12 +117,14 @@ class User(db.Model, UserMixin):
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), nullable=False, default=Role.EMPLOYEE)
     department_id = db.Column(db.Integer, db.ForeignKey("departments.id"))
+    position = db.Column(db.String(150))
     language = db.Column(db.String(5), nullable=False, default="en")
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_active_at = db.Column(db.DateTime)
 
     department = db.relationship("Department", foreign_keys=[department_id], back_populates="members")
+    accessible_categories = db.relationship("Category", secondary=user_categories, backref="accessible_by_users")
 
     def set_password(self, raw_password):
         self.password_hash = generate_password_hash(raw_password)
@@ -136,6 +148,21 @@ class User(db.Model, UserMixin):
 
     def is_admin_like(self):
         return self.role in Role.ADMIN_ROLES
+
+    def can_use_category(self, category_id):
+        """Whether this user may create/handle a ticket under this category.
+
+        Admin-like roles always pass (consistent with is_admin_like() elsewhere
+        in this app). For everyone else, a user with no accessible_categories
+        configured is unrestricted — this keeps existing users/tests, which
+        predate per-user category access, working exactly as before.
+        """
+        if category_id is None:
+            return True
+        if self.is_admin_like():
+            return True
+        allowed_ids = {c.id for c in self.accessible_categories}
+        return not allowed_ids or category_id in allowed_ids
 
     def can_manage_department(self, department_id):
         if self.is_admin_like():

@@ -37,7 +37,7 @@
   <table>
     <thead>
       <tr>
-        <th>{{ t('col.user') }}</th><th>{{ t('col.department') }}</th><th>{{ t('col.role') }}</th><th>{{ t('col.status') }}</th><th>{{ t('col.last_activity') }}</th><th></th>
+        <th>{{ t('col.user') }}</th><th>{{ t('col.department') }}</th><th>{{ t('col.position') }}</th><th>{{ t('col.role') }}</th><th>{{ t('col.status') }}</th><th>{{ t('col.last_activity') }}</th><th></th>
       </tr>
     </thead>
     <tbody>
@@ -53,6 +53,7 @@
           </div>
         </td>
         <td>{{ u.department.name if u.department else '—' }}</td>
+        <td>{{ u.position or '—' }}</td>
         <td><span class="badge badge-blue">{{ role_label(u.role) }}</span></td>
         <td><span class="badge badge-{{ 'green' if u.is_active else 'gray' }}">{{ t('active') if u.is_active else t('inactive') }}</span></td>
         <td class="text-sm text-muted">{{ u.last_active_at | timeago if u.last_active_at else '—' }}</td>
@@ -75,7 +76,7 @@
         </td>
       </tr>
       {% else %}
-      <tr><td colspan="6"><div class="empty-state"><div class="empty-state-title">{{ t('no_users_match') }}</div></div></td></tr>
+      <tr><td colspan="7"><div class="empty-state"><div class="empty-state-title">{{ t('no_users_match') }}</div></div></td></tr>
       {% endfor %}
     </tbody>
   </table>

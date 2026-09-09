@@ -47,9 +47,23 @@ def create_app(config_class=Config):
 
     with app.app_context():
         # Additive only: create_all() only creates tables that don't exist yet
-        # (the "reminders" table) and never touches or alters existing ones,
-        # so this is safe to run against an already-seeded database.
+        # (e.g. "reminders", "user_categories") and never touches or alters
+        # existing ones, so this is safe to run against an already-seeded
+        # database.
         db.create_all()
+
+        # create_all() can't add a column to a table that already exists, so
+        # an already-seeded "users" table from before the "position" column
+        # existed needs it added explicitly. A brand-new table already gets
+        # it from create_all() above, so this is a no-op there.
+        from sqlalchemy import inspect, text
+
+        inspector = inspect(db.engine)
+        if "users" in inspector.get_table_names():
+            existing_columns = {col["name"] for col in inspector.get_columns("users")}
+            if "position" not in existing_columns:
+                db.session.execute(text("ALTER TABLE users ADD COLUMN position VARCHAR(150)"))
+                db.session.commit()
 
     from app.template_helpers import register_template_helpers
 

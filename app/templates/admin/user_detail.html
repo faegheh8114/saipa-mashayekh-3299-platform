@@ -49,6 +49,15 @@
         <span class="badge badge-{{ 'green' if user.is_active else 'gray' }}">{{ t('active') if user.is_active else t('inactive') }}</span>
       </div>
       <p class="text-sm text-muted mt-16">{{ user.department.name if user.department else t('no_department') }}</p>
+      {% if user.position %}<p class="text-sm text-muted">{{ user.position }}</p>{% endif %}
+      <div class="text-sm text-muted mt-16" style="text-align:left;">
+        <strong>{{ t('accessible_categories_label') }}:</strong>
+        {% if user.accessible_categories %}
+          {% for c in user.accessible_categories %}<span class="badge badge-gray">{{ c.name }}</span>{% endfor %}
+        {% else %}
+          {{ t('no_category_restriction') }}
+        {% endif %}
+      </div>
       <a href="{{ url_for('admin.user_edit', user_id=user.id) }}" class="btn btn-secondary btn-block mt-16">{{ t('edit_user') }}</a>
     </div>
   </div>

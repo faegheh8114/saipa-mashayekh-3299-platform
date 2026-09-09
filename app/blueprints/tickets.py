@@ -105,12 +105,23 @@ def inbox():
     return _render_list(base, "inbox_title", "inbox_empty", "tickets.inbox")
 
 
+def _visible_categories_for(user):
+    """Categories shown in the create-ticket form: all active categories for
+    admin-like roles, or an unrestricted user; otherwise narrowed to the
+    categories the user has been explicitly granted access to."""
+    all_categories = Category.query.filter_by(is_active=True).order_by(Category.name).all()
+    if user.is_admin_like() or not user.accessible_categories:
+        return all_categories
+    allowed_ids = {c.id for c in user.accessible_categories}
+    return [c for c in all_categories if c.id in allowed_ids]
+
+
 @tickets_bp.route("/create", methods=["GET", "POST"])
 @login_required
 def create():
     employees = User.query.filter_by(is_active=True).order_by(User.name).all()
     departments = Department.query.filter_by(is_active=True).order_by(Department.name).all()
-    categories = Category.query.filter_by(is_active=True).order_by(Category.name).all()
+    categories = _visible_categories_for(current_user)
 
     if request.method == "POST":
         title = (request.form.get("title") or "").strip()
@@ -128,6 +139,8 @@ def create():
             errors.append("Description is required.")
         if priority not in TicketPriority.ORDER:
             errors.append("Invalid priority.")
+        if category_id and not current_user.can_use_category(category_id):
+            errors.append("You don't have access to this category.")
         if recipient_type == "user" and not recipient_user_id:
             errors.append("Please select a recipient employee.")
         elif recipient_type == "department" and not recipient_department_id:
