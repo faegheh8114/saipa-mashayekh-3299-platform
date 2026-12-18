@@ -8,9 +8,9 @@ All the people in the seed data are made up.
 
 ## Why I built this
 
-The company I work at is big, and when someone needed something from another department, they usually called that person or wrote a paper note. The problem with calls is that the person on the other end is in the middle of their own work. Every call pulls them out of it, and nobody can answer several questions at the same time. And if that one person wasn't there that day, the problem just sat there.
+At the company where I work, requests between departments mostly went through phone calls or handwritten notes. The building is large, so a call was often the only quick option, but each one interrupted the person receiving it, and nobody can handle several requests at once that way. There was also no record: if the one person who knew about a request was absent, the request stopped there.
 
-So I made this. Instead of calling, people send each other a ticket, and the other person answers when they have a free moment. Once a ticket is picked up you can see that someone is on it, and if it gets handed to a colleague, you can still follow where it is and what happened to it. We started using it at work and it went really well. People find it easier to just write down their problem, and nothing gets lost because one person is away.
+I wanted to replace that with something asynchronous and traceable. Here, a request becomes a ticket with an owner, a priority and a status. The receiver answers when they have time, the sender can see as soon as someone has picked it up, and if the ticket is reassigned, its full history moves with it. We started using it at work and it has worked well: people report problems more easily, and requests no longer depend on one person being available.
 
 ## What it does
 
