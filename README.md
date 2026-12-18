@@ -6,6 +6,12 @@ It's written in Flask with SQLAlchemy and Flask-Login. The pages are rendered on
 
 All the people in the seed data are made up.
 
+## Why I built this
+
+The company I work at is big, and when someone needed something from another department, they usually called that person or wrote a paper note. The problem with calls is that the person on the other end is in the middle of their own work. Every call pulls them out of it, and nobody can answer several questions at the same time. And if that one person wasn't there that day, the problem just sat there.
+
+So I made this. Instead of calling, people send each other a ticket, and the other person answers when they have a free moment. Once a ticket is picked up you can see that someone is on it, and if it gets handed to a colleague, you can still follow where it is and what happened to it. We started using it at work and it went really well. People find it easier to just write down their problem, and nothing gets lost because one person is away.
+
 ## What it does
 
 - Login with hashed passwords and CSRF protection.
