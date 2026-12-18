@@ -1,21 +1,21 @@
-# Saipa Mashayekh 3299 — Internal Automation Platform
+# Saipa Mashayekh 3299 internal platform
 
-Internal ticketing, messaging, and workflow platform for Saipa Mashayekh — Code 3299.
-Flask + SQLAlchemy + Flask-Login, server-rendered with a self-contained design system
-(no external JS framework, no CDN dependency). English/Persian (RTL) UI.
+Internal ticketing, messaging and workflow platform for Saipa Mashayekh (code 3299).
+It uses Flask, SQLAlchemy and Flask-Login, with server-rendered pages and its own
+CSS and JavaScript (no external JS framework and no CDN). The UI is in English and Persian (RTL).
 
-**This is a private, internal repository — not the public portfolio chatbot project.**
+All people in the seed data are fictional.
 
 ## Features
 
-- Session auth (Flask-Login) with hashed passwords, CSRF protection
+- Session login (Flask-Login) with hashed passwords and CSRF protection
 - Role-based access control (Super Admin / Admin / Manager / Employee), enforced server-side
-- Ticketing: creation, lifecycle (Open → In Progress → Waiting → Resolved → Closed), priority,
-  assignment, department/user routing
-- Chat-style ticket conversations with attachments, internal notes, near-real-time polling
+- Tickets with priority, assignment, routing to a department or user, and a lifecycle of
+  Open → In Progress → Waiting → Resolved → Closed
+- Chat-style conversations on each ticket, with attachments, internal notes, and polling for new messages
 - In-app notification center
 - Admin panel: users, departments, categories, activity/audit log
-- Management dashboard with dependency-free canvas analytics
+- Management dashboard with charts drawn on canvas, without a chart library
 - Persian/RTL support with a language switcher
 
 ## Getting started
@@ -29,9 +29,10 @@ python seed.py       # creates instance/*.db and seeds demo data
 python app.py        # http://127.0.0.1:5000
 ```
 
-## Demo credentials (seed data only — NOT production credentials)
+## Demo credentials
 
-Seeded by `seed.py` for local development. Rotate or remove before any real deployment.
+These come from the seed data that `seed.py` creates for local development. They are not
+production credentials. Change or remove them before any real deployment.
 
 - Super Admin: `manager@saipamashayekh.local` / `Admin@12345`
 - All other seeded users: password `Demo@12345` (e.g. `negar.salehi@saipamashayekh.local`)
@@ -40,9 +41,9 @@ Seeded by `seed.py` for local development. Rotate or remove before any real depl
 
 Environment variables (all optional, with local-dev defaults):
 
-- `SECRET_KEY` — Flask session signing key. **Must** be set to a real random value outside local dev.
-- `DATABASE_URL` — defaults to local SQLite (`instance/saipa_mashayekh.db`); point at Postgres/MySQL for production.
-- `UPLOAD_FOLDER` — defaults to `instance/uploads/`.
+- `SECRET_KEY`: Flask session signing key. Outside local development it must be set to a real random value.
+- `DATABASE_URL`: defaults to local SQLite (`instance/saipa_mashayekh.db`). Point it at Postgres or MySQL for production.
+- `UPLOAD_FOLDER`: defaults to `instance/uploads/`.
 
 ## Tests
 
@@ -50,5 +51,5 @@ Environment variables (all optional, with local-dev defaults):
 pytest tests/ -v
 ```
 
-42 tests covering auth, RBAC boundaries, ticket lifecycle/messaging/access control,
-notifications, admin CRUD, and Persian/RTL i18n.
+There are 42 tests. They cover login, role permissions, the ticket lifecycle, messaging and
+access control, notifications, admin create/edit/delete, and the Persian/RTL translations.
